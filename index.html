@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online View Planning for Complete Trunk Imaging in Unmapped Forest Plots</title>
+<meta name="description" content="A legged robot that maps a forest plot as it walks and plans where to stop so that every trunk is photographed from all four sides.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Online View Planning for Complete Trunk Imaging in Unmapped Forest Plots with a Ground Robot">
+<meta property="og:description" content="A legged robot that maps a forest plot as it walks and plans where to stop so that every trunk is photographed from all four sides.">
+<meta property="og:image" content="https://muhammadali74.github.io/forestviewplanner/static/images/online_poster.jpg">
+<meta property="og:url" content="https://muhammadali74.github.io/forestviewplanner/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='14' fill='%23008a17'/><circle cx='16' cy='16' r='6' fill='%233e2723'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Online View Planning for Complete Trunk Imaging in Unmapped Forest Plots with a Ground Robot</h1>
+  <p class="authors"><a href="https://muhammadali74.github.io/">Ali Naqvi</a></p>
+  <p class="status">Manuscript in preparation, 2026. Preliminary results from simulation.</p>
+  <p class="links"><span class="btn off">Paper (coming soon)</span><a class="btn" href="#videos">Videos</a><a class="btn" href="#results">Results</a><a class="btn" href="#bibtex">BibTeX</a></p>
+</div></header>
+
+<main>
+<div class="wrap">
+  <video autoplay muted loop playsinline controls preload="auto" poster="static/images/hero_poster.jpg" aria-label="A simulated quadruped walks through a forest plot and photographs trunks; captured trunk cells turn from red to green"><source src="static/videos/hero.mp4" type="video/mp4"></video>
+  <p class="lead text">The robot knows only the centre and radius of the plot. It maps as it walks, stops where it expects to see the most new bark, and checks every image. Trunk cells turn from red to green once they are captured.</p>
+</div>
+
+<section><div class="wrap">
+  <dl class="stats">
+    <div><dt>81%</dt><dd>of trunk faces completed in 13.7 min by the online planner with LiDAR and a 360° camera</dd></div>
+    <div><dt>51%</dt><dd>completed in 11.4 min by a lawnmower walk with a sweeping camera</dd></div>
+    <div><dt>7.8 min</dt><dd>saved against the best fixed-route planner, which reaches similar coverage</dd></div>
+    <div><dt>+10 pts</dt><dd>face coverage from a learned visibility model when the robot has only LiDAR</dd></div>
+  </dl>
+  <p class="note">The first three are means over eight simulated plots of 11.28 m radius. The last is a separate study on 18 plots. A face is one of the four compass sides of a trunk, and it counts only when every cell of it that can be seen from the ground has been captured.</p>
+</div></section>
+
+<section class="alt"><div class="wrap text">
+  <h2>Abstract</h2>
+  <p>Ground robots can already map a forest plot and measure its stems with LiDAR, but many signs of stem damage and decay are visible only in close images of the bark, from every side of the tree. We study how a legged robot that is given only the centre and radius of a plot can photograph all four compass faces of every live trunk at a required resolution in little time. We cast this as an online covering problem over small trunk cells.</p>
+  <p>Our planner builds a voxel map from LiDAR while it walks, predicts which cells each candidate stop would see through the understorey, orders the stops and unexplored ground in a short tour, and replans after every stop. It checks each image, returns for missed cells, and reports what it could not capture. We compare it with fixed routes, a tree-by-tree orbit and map-first planners in simulated 3D forest plots with terrain, clutter, light and motion blur.</p>
+  <p>In a preliminary study on eight plots, the online planner with LiDAR and a 360° camera completes 81% of trunk faces in 13.7 minutes. A lawnmower walk with a sweeping camera completes 51% in 11.4 minutes, and the best fixed-route variant reaches similar coverage to ours but takes 7.8 minutes longer. A reference planner that knows the whole plot reaches 95% in 6.9 minutes. Much of this gap comes from judging lines of sight through foliage and thin stems, and a learned visibility model recovers part of it when only LiDAR is available.</p>
+</div></section>
+
+<section id="videos"><div class="wrap">
+  <h2>Three planners, one plot</h2>
+  <p class="text">All three missions start at the plot centre at the same moment. Each trunk is drawn with its four faces. The lawnmower follows its lanes whatever it sees. The online planner goes where pending faces are visible. The reference knows every tree and obstacle in advance.</p>
+  <figure>
+    <video muted loop playsinline controls preload="metadata" data-auto poster="static/images/maps_poster.jpg" aria-label="Top-down animation of three planners on the same plot"><source src="static/videos/maps.mp4" type="video/mp4"></video>
+    <figcaption>Top view at 30 times real speed. Final coverage: lawnmower 40%, online planner 66%, full-map reference 98% of faces.</figcaption>
+  </figure>
+  <h3 style="text-align:center;margin-bottom:.9rem">The same missions in 3D</h3>
+  <div class="tabs" id="vtabs">
+    <button aria-pressed="true" data-v="online">Online planner (ours)</button>
+    <button aria-pressed="false" data-v="lawnmower">Lawnmower walk</button>
+    <button aria-pressed="false" data-v="reference">Full-map reference</button>
+  </div>
+  <video id="vmain" muted playsinline controls preload="none" poster="static/images/online_poster.jpg" src="static/videos/online.mp4" aria-label="Full mission in 3D"></video>
+  <p class="note">Complete missions at 10 times real speed. These runs use a single camera and slightly different settings from the results below, so they show behaviour and their numbers should not be compared with the tables.</p>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>What has to be captured</h2>
+  <div class="two">
+    <figure><img src="static/images/problem.png" style="background:#fff;padding:14px" width="1080" height="590" alt="Left: top view of a trunk with four faces and the 45 degree cone of valid views. Right: side view of a trunk split into height cells, with clutter hiding two of them."></figure>
+    <div>
+      <p>Each live trunk is divided into four compass faces and each face into cells 0.61 m high, up to about 6 m. An image captures a cell when four conditions hold:</p>
+      <ol class="steps">
+        <li>it is imaged at 5 px/cm or better;</li>
+        <li>the view is within 45° of the face normal;</li>
+        <li>the line of sight is clear of stems, branches and dense foliage;</li>
+        <li>the image is exposed and sharp.</li>
+      </ol>
+      <p>The goal is to capture every cell that can be seen from the ground, in as little time as possible, without a map.</p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How the planner works</h2>
+  <div class="text">
+    <ol class="steps">
+      <li><strong>Map.</strong> LiDAR scans build a voxel map in which each voxel stores how often beams passed through it or hit something. Stems are detected and their shape is fitted at each height.</li>
+      <li><strong>Predict.</strong> For each candidate stop, the planner estimates which pending cells are visible, from the transmittance of the map along each line of sight or from a learned model.</li>
+      <li><strong>Select.</strong> Stops are chosen greedily by new cells per second of walking and shooting.</li>
+      <li><strong>Order.</strong> Stops and unexplored ground are joined in a short tour, and the robot walks to the first node only.</li>
+      <li><strong>Check and replan.</strong> Each image is checked. Missed cells stay pending, and a cell missed at two stops is given up and reported.</li>
+    </ol>
+  </div>
+  <div class="two">
+    <figure><img loading="lazy" src="static/images/robot_scene.jpg" width="1280" height="720" alt="The robot in a simulated stand, seen from above through the canopy"><figcaption>The robot in a simulated stand.</figcaption></figure>
+    <figure><img loading="lazy" src="static/images/robot_voxels.jpg" width="1280" height="720" alt="Voxel map of the same scene, with stems and shrubs as blocks"><figcaption>The voxel map it has built from LiDAR at that moment.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="alt"><div class="wrap">
+  <h2>Simulated forest plots</h2>
+  <p class="text">The plots combine conifer meshes with saplings, dead trees, logs, shrubs and rough terrain. Light on every trunk cell depends on the sun, the sky and the canopy, and sets the exposure, blur and noise of each image. The simulation records which part of every trunk is visible from every position.</p>
+  <div class="tabs" id="itabs">
+    <button aria-pressed="true" data-v="sparse">Sparse, 300 stems/ha</button>
+    <button aria-pressed="false" data-v="medium">Medium, 800 stems/ha</button>
+    <button aria-pressed="false" data-v="dense">Dense, 1600 stems/ha</button>
+  </div>
+  <img id="imain" src="static/images/view_sparse.jpg" width="1400" height="788" alt="Rendered camera view in a sparse stand">
+  <p class="note">Camera views rendered for illustration, clear sky at noon. In the experiments, capture is decided by the geometric and exposure model.</p>
+</div></section>
+
+<section id="results"><div class="wrap">
+  <h2>Results</h2>
+  <div class="text">
+  <h3>A camera on a mapping walk is not enough</h3>
+  <p>On 90 simulated plots, a lane pattern dense enough for mapping completes about 38% of trunk faces with one sweeping camera, even when every image is perfectly sharp. A wider camera head helps, but the best buildable head we simulated still leaves 28% of faces incomplete.</p>
+  <div class="bars" id="passive"></div>
+  <p class="note">Complete faces at 5 px/cm, mean over 90 plots, without blur or light limits. The 95% confidence intervals are within ±3 points.</p>
+
+  <h3>Planning while mapping reaches the same coverage sooner</h3>
+  <p>Four planners finish within about three points of each other, at 79–82% of faces, but their mission times differ. With the 360° camera, the online planner is 7.8 ± 1.6 min faster than the lawnmower with stops and a return trip. A full mapping pass before inspection does not pay for itself. A sparse two-lane pass is enough, and skipping it is faster still.</p>
+  </div>
+  <div class="two" style="margin-top:1.6rem">
+    <div class="chart"><h4>Coverage and time, mean of 8 plots</h4><div id="scatter"></div>
+      <ul class="legend"><li><i style="background:var(--blue);border-radius:50%"></i>online (ours)</li><li><i style="background:var(--orange);transform:rotate(45deg) scale(.85)"></i>map first, then inspect</li><li><i style="background:var(--aqua)"></i>fixed route or orbit</li></ul></div>
+    <div class="chart"><h4>Complete faces during the mission</h4><div id="curves"></div>
+      <ul class="legend" id="clegend"></ul></div>
+  </div>
+  <div class="scroll" style="margin-top:2rem"><table id="pilot"><thead><tr><th>Planner</th><th>Faces (%)</th><th>Trees (%)</th><th>Cells (%)</th><th>Time (min)</th><th>Path (m)</th><th>Stops</th><th>Images</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">Pilot study: eight plots of 11.28 m radius, 5 px/cm, clear noon, four-camera head, one run per plot. “Trees” are trunks with all four faces complete. Times exclude planning computation, about 2.3 min per mission for the online planner. The 360° camera has noise-free depth, which favours that variant.</p>
+
+  <div class="two" style="margin-top:2.4rem">
+    <div>
+      <h3 style="margin-top:0">Learning which views will work</h3>
+      <p>The reference planner completes 13 points more faces in half the time. Most of that gap comes from how the sensed space is represented. The LiDAR has usually reached it, but a coarse map describes foliage and thin stems poorly.</p>
+      <p>A logistic model trained on 1.52 million simulated views predicts visibility better than the map alone. With LiDAR only, it raises complete faces by 10.0 ± 3.9 points and improves all 18 test plots. With the 360° camera, it adds nothing on the six plots tested.</p>
+    </div>
+    <div class="chart"><h4>Change in complete faces with the learned model (points)</h4><div id="learned"></div><p class="note">Each dot is one plot. Lines are means.</p></div>
+  </div>
+
+  <h3>Stopping to shoot works in any light</h3>
+  <p class="text" style="margin-left:0">At a stop the robot can expose for longer, so coverage is the same under every sky. Images taken while walking lose sharpness as the light drops, and in dense stands the sweep completes almost no faces even at noon.</p>
+  <div class="tri chart" id="light"></div>
+  <ul class="legend"><li><i class="l" style="background:var(--blue)"></i>online planner, images at stops</li><li><i class="l" style="background:var(--aqua)"></i>lawnmower, images while walking</li></ul>
+  <p class="note">Complete faces (%), mean of three plots per density, one camera. “None” means no light model. In this study the online planner knows the true geometry, so that only the effect of light shows. The blur limit is strict, about one pixel.</p>
+</div></section>
+
+<section class="alt"><div class="wrap text">
+  <h2>Limitations</h2>
+  <ul class="steps">
+    <li><strong>Scale.</strong> The pilot has eight plots from six layouts, one plot size and one run per planner.</li>
+    <li><strong>Simulation only.</strong> Stem densities, understorey, dwell times and gait vibration are assumptions that still need field values, and transfer of the learned model to real forests is untested.</li>
+    <li><strong>Ideal image check.</strong> The simulator tells the planner which cells were captured. A real robot would have to judge this from the image.</li>
+    <li><strong>Robot and sensors.</strong> Localisation is perfect, walking speed is constant, and target trees are taken from the ground truth.</li>
+  </ul>
+  <p>The next steps are a full comparison over three plot sizes, three densities and two resolutions, followed by field trials.</p>
+</div></section>
+
+<section id="bibtex"><div class="wrap text">
+  <h2>BibTeX</h2>
+  <button class="copy" id="copy">Copy</button><div style="clear:both;height:.5rem"></div>
+<pre id="bib">@unpublished{naqvi2026online,
+  author = {Naqvi, Ali},
+  title  = {Online View Planning for Complete Trunk Imaging in
+            Unmapped Forest Plots with a Ground Robot},
+  note   = {Manuscript in preparation},
+  year   = {2026},
+  url    = {https://muhammadali74.github.io/forestviewplanner/}
+}</pre>
+</div></section>
+</main>
+<footer><div class="wrap">Page layout adapted from <a href="https://nerfies.github.io">Nerfies</a>, licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Tree and plant models from <a href="https://polyhaven.com">Poly Haven</a> (CC0).</div></footer>
+<div id="tip" hidden></div>
+<script src="static/js/data.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
